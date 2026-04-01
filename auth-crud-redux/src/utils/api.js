@@ -1,6 +1,5 @@
 import axios from 'axios';
 
-// Create an Axios instance with base URL from environment variables
 export const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
   timeout: 10000,
@@ -9,7 +8,6 @@ export const axiosInstance = axios.create({
   },
 });
 
-// Request Interceptor: Attach auth token to every request if it exists
 axiosInstance.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -24,7 +22,6 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-// Response Interceptor: Global error handling
 axiosInstance.interceptors.response.use(
   (response) => {
     return response;

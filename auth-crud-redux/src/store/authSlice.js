@@ -1,17 +1,10 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { axiosInstance } from '../utils/api';
 
-/* 
-  TOGGLE: Set this to true to use a real API backend.
-  Set this to false to use purely local Redux state and mock authentication.
-*/
 const USE_API = false;
-
-// Async thunk for login
 export const loginUser = createAsyncThunk('auth/loginUser', async (credentials, { rejectWithValue }) => {
   const { email, password } = credentials;
 
-  /* API ONLY: REMOVE IF NOT USING API */
   if (USE_API) {
     try {
       const response = await axiosInstance.post('/auth/login', credentials);
@@ -21,27 +14,21 @@ export const loginUser = createAsyncThunk('auth/loginUser', async (credentials, 
     }
   }
 
-  /* LOCALSTORAGE ONLY: REMOVE IF USING API */
-  if (email === 'user@example.com' && password === 'password123') {
-    return {
-      user: { id: 'static-user-1', name: 'Premium User', email: 'user@example.com' },
-      token: 'static-mock-token-xyz-123'
-    };
-  }
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const foundUser = users.find(u => u.email === email && u.password === password);
 
-  if (email && password.length >= 6) {
+  if (foundUser) {
+    const { password, ...userWithoutPassword } = foundUser;
     return {
-      user: { id: Date.now().toString(), name: email.split('@')[0], email },
+      user: userWithoutPassword,
       token: `mock-token-${Date.now()}`
     };
   }
 
-  return rejectWithValue('Invalid credentials. Use user@example.com / password123');
+  return rejectWithValue('Invalid email or password. Are you registered?');
 });
 
-// Async thunk for signup
 export const registerUser = createAsyncThunk('auth/registerUser', async (userData, { rejectWithValue }) => {
-  /* API ONLY: REMOVE IF NOT USING API */
   if (USE_API) {
     try {
       const response = await axiosInstance.post('/auth/register', userData);
@@ -51,11 +38,21 @@ export const registerUser = createAsyncThunk('auth/registerUser', async (userDat
     }
   }
 
-  /* LOCALSTORAGE ONLY: REMOVE IF USING API */
   const { name, email, password } = userData;
   if (name && email && password.length >= 6) {
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+    if (users.some(u => u.email === email)) {
+      return rejectWithValue('Email already registered.');
+    }
+
+    const newUser = { id: Date.now().toString(), name, email, password, role: userData.role || 'user' };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+
+    const { password: _, ...userWithoutPassword } = newUser;
     return {
-      user: { id: Date.now().toString(), name, email },
+      user: userWithoutPassword,
       token: `mock-token-${Date.now()}`
     };
   }

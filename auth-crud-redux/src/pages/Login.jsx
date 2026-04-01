@@ -48,14 +48,6 @@ const Login = () => {
         </div>
       )}
 
-      {/* Static Credentials Hint */}
-      <div className="bg-indigo-50 border border-indigo-100 p-4 rounded-xl mb-4">
-        <p className="text-xs font-semibold text-indigo-700 uppercase tracking-wider mb-2">Test Credentials</p>
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Email: <code className="bg-white px-1 rounded border">user@example.com</code></span>
-          <span className="text-gray-600">Pass: <code className="bg-white px-1 rounded border">password123</code></span>
-        </div>
-      </div>
       <form className="mt-8 space-y-4" onSubmit={formik.handleSubmit}>
         <div className="space-y-4">
           <div>

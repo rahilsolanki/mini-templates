@@ -22,6 +22,7 @@ const Signup = () => {
       name: '',
       email: '',
       password: '',
+      role: 'user',
     },
     validationSchema: Yup.object({
       name: Yup.string()
@@ -33,11 +34,17 @@ const Signup = () => {
       password: Yup.string()
         .min(6, 'Must be at least 6 characters')
         .required('Password is required'),
+      role: Yup.string()
+        .oneOf(['user', 'admin'], 'Invalid role selection')
+        .required('Role is required'),
     }),
     onSubmit: (values) => {
       dispatch(registerUser(values));
     },
   });
+
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const hasAdmin = users.some(u => u.role === 'admin');
 
   return (
     <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
@@ -111,6 +118,26 @@ const Signup = () => {
               <div className="text-red-500 text-xs mt-1 ml-1">{formik.errors.password}</div>
             )}
           </div>
+          
+          {!hasAdmin && (
+            <div>
+              <label htmlFor="role" className="block text-sm font-semibold text-gray-700 mb-1">Account Role</label>
+              <select
+                id="role"
+                name="role"
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                value={formik.values.role}
+                className={`appearance-none relative block w-full px-3 py-3 border ${formik.touched.role && formik.errors.role ? 'border-red-500' : 'border-gray-300'} bg-white text-gray-900 rounded-xl focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm transition-all`}
+              >
+                <option value="user">Global User</option>
+                <option value="admin">System Administrator</option>
+              </select>
+              {formik.touched.role && formik.errors.role && (
+                <div className="text-red-500 text-xs mt-1 ml-1">{formik.errors.role}</div>
+              )}
+            </div>
+          )}
         </div>
 
         <div>

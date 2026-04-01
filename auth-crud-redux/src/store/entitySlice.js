@@ -1,16 +1,9 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { axiosInstance } from '../utils/api';
 
-/* 
-  TOGGLE: Set this to true to use a real API backend.
-  Set this to false to use purely local Redux state and localStorage.
-*/
 const USE_API = false;
 
-/* --- ASYNC THUNKS (Handles both API and Local logic) --- */
-
 export const fetchEntities = createAsyncThunk('entities/fetch', async (_, { rejectWithValue }) => {
-  /* API ONLY */
   if (USE_API) {
     try {
       const response = await axiosInstance.get('/entities');
@@ -20,13 +13,11 @@ export const fetchEntities = createAsyncThunk('entities/fetch', async (_, { reje
     }
   }
 
-  /* LOCAL ONLY: Load from localStorage on fetch */
   const stored = localStorage.getItem('entities');
   return stored ? JSON.parse(stored) : [];
 });
 
 export const addEntity = createAsyncThunk('entities/add', async (entity, { rejectWithValue }) => {
-  /* API ONLY */
   if (USE_API) {
     try {
       const response = await axiosInstance.post('/entities', entity);
@@ -36,7 +27,6 @@ export const addEntity = createAsyncThunk('entities/add', async (entity, { rejec
     }
   }
 
-  /* LOCAL ONLY: Generate ID and save to localStorage */
   const newEntity = { ...entity, id: Date.now().toString() };
   const stored = JSON.parse(localStorage.getItem('entities') || '[]');
   const updated = [...stored, newEntity];
@@ -45,7 +35,6 @@ export const addEntity = createAsyncThunk('entities/add', async (entity, { rejec
 });
 
 export const editEntity = createAsyncThunk('entities/edit', async ({ id, data }, { rejectWithValue }) => {
-  /* API ONLY */
   if (USE_API) {
     try {
       const response = await axiosInstance.put(`/entities/${id}`, data);
@@ -55,7 +44,6 @@ export const editEntity = createAsyncThunk('entities/edit', async ({ id, data },
     }
   }
 
-  /* LOCAL ONLY: Update in localStorage */
   const stored = JSON.parse(localStorage.getItem('entities') || '[]');
   const index = stored.findIndex(item => item.id === id);
   if (index !== -1) {
@@ -67,7 +55,6 @@ export const editEntity = createAsyncThunk('entities/edit', async ({ id, data },
 });
 
 export const removeEntity = createAsyncThunk('entities/remove', async (id, { rejectWithValue }) => {
-  /* API ONLY */
   if (USE_API) {
     try {
       await axiosInstance.delete(`/entities/${id}`);
@@ -77,25 +64,14 @@ export const removeEntity = createAsyncThunk('entities/remove', async (id, { rej
     }
   }
 
-  /* LOCAL ONLY: Filter from localStorage */
   const stored = JSON.parse(localStorage.getItem('entities') || '[]');
   const updated = stored.filter(item => item.id !== id);
   localStorage.setItem('entities', JSON.stringify(updated));
   return id;
 });
 
-/* --- INITIAL STATE --- */
-const getInitialItems = () => {
-  const stored = localStorage.getItem('entities');
-  if (stored) return JSON.parse(stored);
-  return [
-    { id: '1', title: 'System Security Protocol', description: 'Standard operating procedure for network isolation.' },
-    { id: '2', title: 'User Analytics Root', description: 'Base configuration for tracking system engagement.' }
-  ];
-};
-
 const initialState = {
-  items: getInitialItems(),
+  items: [],
   loading: false,
   error: null
 };
@@ -108,26 +84,33 @@ const entitySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Fetch
       .addCase(fetchEntities.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(fetchEntities.fulfilled, (state, action) => {
         state.loading = false;
         state.items = action.payload;
       })
       .addCase(fetchEntities.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
-      // Add
+
+      .addCase(addEntity.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(addEntity.fulfilled, (state, action) => {
+        state.loading = false;
         state.items.push(action.payload);
       })
-      // Edit
+      .addCase(addEntity.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
+
+      .addCase(editEntity.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(editEntity.fulfilled, (state, action) => {
+        state.loading = false;
         const index = state.items.findIndex(e => e.id === action.payload.id);
         if (index !== -1) state.items[index] = action.payload;
       })
-      // Remove
+      .addCase(editEntity.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
+
+      .addCase(removeEntity.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(removeEntity.fulfilled, (state, action) => {
         state.items = state.items.filter(e => e.id !== action.payload);
-      });
+      })
+      .addCase(removeEntity.rejected, (state, action) => { state.loading = false; state.error = action.payload; });
   },
 });
 

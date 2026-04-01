@@ -5,13 +5,11 @@ const Modal = ({ isOpen, onClose, title, children }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-y-auto">
-      {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-300" 
         onClick={onClose}
       />
       
-      {/* Modal Content */}
       <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-xl animate-in fade-in zoom-in duration-300 transform transition-all ring-1 ring-gray-200">
         <div className="flex items-center justify-between px-8 py-6 border-b border-gray-100">
           <h3 className="text-xl font-bold text-gray-900 tracking-tight">{title}</h3>
